@@ -15,12 +15,13 @@ export function useOnboardingTrackEvent(): (params: TrackEventParams) => void {
   const tenantId = tenant?.tenant_id;
 
   return function track(params: TrackEventParams): void {
+    const paramsObj = params as Record<string, unknown>;
     trackEvent({
-      ...params,
+      ...paramsObj,
       additionalProperties: {
         ...(tenantId ? { tenant_id: tenantId } : {}),
-        ...params.additionalProperties,
+        ...((paramsObj.additionalProperties as Record<string, unknown>) || {}),
       },
-    });
+    } as TrackEventParams);
   };
 }

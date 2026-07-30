@@ -20,6 +20,8 @@ export interface TenantContextValue {
   localInstance: CogneeInstance;
   serviceUrl: string | null;
   isInitializing: boolean;
+  tenantReady?: boolean;
+  podUnreachable?: boolean;
   error: string | null;
   statusMessage: { title: string; subtitle: string } | null;
   availableTenants: AvailableTenant[];
@@ -27,6 +29,10 @@ export interface TenantContextValue {
   planType: PlanType;
   hasAccess: boolean;
   requestCreateWorkspace: () => void;
+  isOwner?: boolean;
+  apiKey?: string;
+  releaseLoader?: () => void;
+  nameModalOpen?: boolean;
 }
 
 export const localInstance: CogneeInstance = {
@@ -53,6 +59,8 @@ export function useTenant() {
   const context = useContext(TenantContext);
   return {
     tenant: context.tenant,
+    tenantReady: context.tenantReady ?? true,
+    podUnreachable: context.podUnreachable ?? false,
     isInitializing: context.isInitializing,
     error: context.error,
     availableTenants: context.availableTenants,
@@ -60,6 +68,8 @@ export function useTenant() {
     planType: context.planType,
     hasAccess: context.hasAccess,
     requestCreateWorkspace: context.requestCreateWorkspace,
+    isOwner: context.isOwner ?? true,
+    releaseLoader: context.releaseLoader ?? (() => {}),
   };
 }
 
@@ -72,5 +82,6 @@ export function useCogniInstance() {
     isInitializing: context.isInitializing,
     error: context.error,
     statusMessage: context.statusMessage,
+    apiKey: context.apiKey ?? "",
   };
 }
